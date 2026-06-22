@@ -13,9 +13,15 @@ const crypto = require("crypto");
 const fs   = require("fs");
 const path = require("path");
 
-const APP_KEY = process.env.REACT_APP_QINGLAN_APP_KEY || process.env.QINGLAN_APP_KEY || "";
-const APP_SECRET = process.env.REACT_APP_QINGLAN_APP_SECRET || process.env.QINGLAN_APP_SECRET || "";
-const BASE_URL = process.env.REACT_APP_QINGLAN_API_URL || process.env.QINGLAN_API_URL || "https://qinglanst.com/prod-api/thirdparty/v2";
+const APP_KEY = (process.env.REACT_APP_QINGLAN_APP_KEY || process.env.QINGLAN_APP_KEY || "").trim();
+const APP_SECRET = (process.env.REACT_APP_QINGLAN_APP_SECRET || process.env.QINGLAN_APP_SECRET || "").trim();
+const BASE_URL = (process.env.REACT_APP_QINGLAN_API_URL || process.env.QINGLAN_API_URL || "https://qinglanst.com/prod-api/thirdparty/v2").trim().replace(/\/+$/, "");
+
+if (!APP_KEY || !APP_SECRET) {
+  console.error("[Qinglan] WARNING: APP_KEY or APP_SECRET is empty! Check .env file.");
+} else {
+  console.log(`[Qinglan] loaded appKey=${APP_KEY.slice(0, 8)}... baseUrl=${BASE_URL} secretLen=${APP_SECRET.length}`);
+}
 
 /* ─── Cache ─── */
 const API_CACHE = new Map();
@@ -115,6 +121,7 @@ function buildSignedHeaders(bodyParams) {
   const timestamp = getTimestamp();
   const signStr = buildSignStr(bodyParams, APP_SECRET, timestamp);
   const signature = sha1(signStr);
+  console.log(`[QinglanSign] timestamp=${timestamp} signStr=${JSON.stringify(signStr)} signature=${signature}`);
   return {
     appid: APP_KEY,
     timestamp: String(timestamp),
@@ -140,12 +147,11 @@ async function requestPost(endpoint, bodyParams = {}) {
   };
 
   const response = await fetch(url, options);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-  }
-  const data = await response.json();
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error(`HTTP ${response.status}: ${text.slice(0, 300)}`); }
   if (data.code !== 0 && data.code !== 200) {
-    throw new Error(data.msg || `API Error: ${data.code}`);
+    throw new Error(`[Qinglan ${endpoint}] code=${data.code} msg=${data.msg || 'unknown'}`);
   }
   const result = data.data || data;
   setCache(key, result);
@@ -165,12 +171,11 @@ async function requestGet(endpoint, queryParams = {}) {
     method: "GET",
     headers,
   });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-  }
-  const data = await response.json();
+  const text = await response.text();
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error(`HTTP ${response.status}: ${text.slice(0, 300)}`); }
   if (data.code !== 0 && data.code !== 200) {
-    throw new Error(data.msg || `API Error: ${data.code}`);
+    throw new Error(`[Qinglan ${endpoint}] code=${data.code} msg=${data.msg || 'unknown'}`);
   }
   const result = data.data || data;
   setCache(key, result);

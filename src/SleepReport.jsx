@@ -17,9 +17,9 @@ import CompareTab from "./tabs/CompareTab";
 // ─────────────────────────────────────────────────────────────────────────────
 // SleepReport — root component
 // ─────────────────────────────────────────────────────────────────────────────
-export default function SleepReport() {
+export default function SleepReport({ uid: propUid, onBack }) {
   // ── UI state ──────────────────────────────────────────────────────────────
-  const [uid,     setUid]     = useState("FDFC9B1C9583");
+  const [uid,     setUid]     = useState(propUid || "FDFC9B1C9583");
   const [date,    setDate]    = useState(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -189,14 +189,26 @@ export default function SleepReport() {
 
       {/* ── Header ───────────────────────────────────────────────────────── */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-        <div>
-          <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8, letterSpacing: "-.3px" }}>
-            <span style={{ width: 28, height: 28, borderRadius: 7, background: C.tealF, border: `0.5px solid ${C.teal}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>◎</span>
-            睡眠健康管理系统
-          </div>
-          <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginLeft: 36 }}>
-            AI 增强版 · 清澜毫米波雷达 · getSleepReport v{version} · {today.date}
-            {version === "2.1" && <span style={{ marginLeft: 6, padding: "1px 6px", borderRadius: 4, background: C.blue + "22", border: `0.5px solid ${C.blue}44`, color: C.blue, fontSize: 10 }}>眼动详情</span>}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {onBack && (
+            <button onClick={onBack} style={{
+              background: C.tealF, border: `0.5px solid ${C.teal}`,
+              color: C.teal, borderRadius: 8, padding: "7px 12px",
+              fontSize: 12, cursor: "pointer", fontWeight: 600,
+              display: "flex", alignItems: "center", gap: 4,
+            }}>
+              ← 返回
+            </button>
+          )}
+          <div>
+            <div style={{ fontSize: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8, letterSpacing: "-.3px" }}>
+              <span style={{ width: 28, height: 28, borderRadius: 7, background: C.tealF, border: `0.5px solid ${C.teal}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>◎</span>
+              睡眠健康管理系统
+            </div>
+            <div style={{ fontSize: 11, color: C.muted, marginTop: 3, marginLeft: 36 }}>
+              AI 增强版 · 清澜毫米波雷达 · getSleepReport v{version} · {today.date}
+              {version === "2.1" && <span style={{ marginLeft: 6, padding: "1px 6px", borderRadius: 4, background: C.blue + "22", border: `0.5px solid ${C.blue}44`, color: C.blue, fontSize: 10 }}>眼动详情</span>}
+            </div>
           </div>
         </div>
         <button onClick={() => setShowCfg(s => !s)} style={{ background: showCfg ? C.tealF : "transparent", border: `0.5px solid ${showCfg ? C.teal : C.border}`, color: showCfg ? C.teal : C.muted, borderRadius: 8, padding: "7px 14px", fontSize: 12, cursor: "pointer" }}>

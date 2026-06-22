@@ -113,6 +113,18 @@ export function genToday(version = "2.1") {
   };
 }
 
+/** Predefined list of monitored users with last-night summary. */
+export const MOCK_USERS = [
+  { uid: "FDFC9B1C9583", name: "张三",   room: "301", age: 68, gender: "男", avatar: "👴", score: 82, label: "良好", sleepH: 7.0,  deepPct: 31, ahi: 0.9,  hr: 63, breath: 13, events: 5,  status: "normal"  },
+  { uid: "A1B2C3D4E5F6", name: "李四",   room: "302", age: 75, gender: "女", avatar: "👵", score: 65, label: "一般", sleepH: 5.8,  deepPct: 18, ahi: 5.2,  hr: 71, breath: 16, events: 12, status: "warning" },
+  { uid: "BBCCDDEEFF00", name: "王五",   room: "303", age: 82, gender: "男", avatar: "👨‍🦳", score: 44, label: "较差", sleepH: 4.2,  deepPct: 10, ahi: 14.8, hr: 80, breath: 21, events: 28, status: "danger"  },
+  { uid: "112233445566", name: "赵六",   room: "305", age: 60, gender: "女", avatar: "👩", score: 91, label: "优秀", sleepH: 7.8,  deepPct: 35, ahi: 0.5,  hr: 58, breath: 12, events: 1,  status: "normal"  },
+  { uid: "AABBCCDDEE11", name: "孙七",   room: "306", age: 71, gender: "男", avatar: "👨", score: 73, label: "良好", sleepH: 6.5,  deepPct: 25, ahi: 2.1,  hr: 66, breath: 14, events: 7,  status: "normal"  },
+  { uid: "FFEEDDCCBBAA", name: "周八",   room: "308", age: 88, gender: "女", avatar: "👵", score: 52, label: "较差", sleepH: 5.0,  deepPct: 14, ahi: 9.3,  hr: 75, breath: 19, events: 19, status: "warning" },
+  { uid: "998877665544", name: "吴九",   room: "310", age: 65, gender: "男", avatar: "👴", score: 87, label: "优秀", sleepH: 7.5,  deepPct: 33, ahi: 0.7,  hr: 60, breath: 13, events: 2,  status: "normal"  },
+  { uid: "001122334455", name: "郑十",   room: "312", age: 79, gender: "女", avatar: "👩‍🦳", score: 38, label: "差",   sleepH: 3.5,  deepPct: 8,  ahi: 22.1, hr: 88, breath: 24, events: 41, status: "danger"  },
+];
+
 /** Generate 14 days of history with seeded deterministic variation. */
 export function genHistory() {
   const r = mkRng(98765), jit = () => (r() - .5) * 2;

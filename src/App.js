@@ -1,7 +1,20 @@
-import SleepReport from './SleepReport';
+import { useState } from "react";
+import UserDashboard from "./components/UserDashboard";
+import SleepReport from "./SleepReport";
 
 function App() {
-  return <SleepReport/>;
+  const [selectedUid, setSelectedUid] = useState(null);
+
+  if (selectedUid) {
+    return (
+      <SleepReport
+        uid={selectedUid}
+        onBack={() => setSelectedUid(null)}
+      />
+    );
+  }
+
+  return <UserDashboard onSelectUser={setSelectedUid} />;
 }
 
 export default App;

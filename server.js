@@ -21,7 +21,7 @@ require('dotenv').config();
 const crypto  = require('crypto');
 const express = require('express');
 const cors    = require('cors');
-const { getSleepReport, getWxToken } = require('./qinglanApi');
+const { getSleepReport, getWxToken, getDeviceInfo } = require('./qinglanApi');
 
 const app  = express();
 const PORT = process.env.PORT || 4000;
@@ -59,6 +59,61 @@ app.get('/api/sleep/report', async (req, res) => {
   if (!uid || !date) return err(res, new Error('uid 和 date 必填'), 400);
   try { ok(res, await getSleepReport({ uids: [uid], date, version })); }
   catch (e) { err(res, e); }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Device list + dashboard summary
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/device/list
+ * Returns all bound devices (radar + emergency).
+ */
+app.get('/api/device/list', async (req, res) => {
+  try {
+    const devices = await getDeviceInfo();
+    ok(res, devices);
+  } catch (e) { err(res, e); }
+});
+
+/**
+ * GET /api/dashboard/summary
+ * For each known device, fetch today's sleep report in parallel.
+ * Returns array of { uid, report } objects (null report if no data today).
+ * Respects Qinglan rate limit: ≤20 calls / 10s.
+ */
+app.get('/api/dashboard/summary', async (req, res) => {
+  try {
+    // 1. Get all devices
+    const devices = await getDeviceInfo();
+    const uidList = Array.isArray(devices)
+      ? devices.map(d => d.uid || d.deviceId || d.id).filter(Boolean)
+      : [];
+
+    if (uidList.length === 0) {
+      return ok(res, []);
+    }
+
+    // 2. Today's date
+    const today = new Date();
+    const dateStr = today.toISOString().slice(0, 10);
+
+    // 3. Fetch today's report for each device (parallel, within rate limit for ≤20 devices)
+    const results = await Promise.allSettled(
+      uidList.map(uid => getSleepReport({ uids: [uid], date: dateStr }))
+    );
+
+    const summary = uidList.map((uid, i) => {
+      const r = results[i];
+      const device = devices[i] || {};
+      if (r.status === 'rejected' || !r.value) {
+        return { uid, name: device.name || device.alias || uid, report: null };
+      }
+      return { uid, name: device.name || device.alias || uid, report: r.value };
+    });
+
+    ok(res, summary);
+  } catch (e) { err(res, e); }
 });
 
 /**
@@ -476,6 +531,8 @@ app.post('/api/sleep/analyze', async (req, res) => {
 // ─────────────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`\n[清澜代理] 服务已启动 http://localhost:${PORT}`);
+  console.log(`  GET  /api/device/list`);
+  console.log(`  GET  /api/dashboard/summary`);
   console.log(`  GET  /api/sleep/report?uid=UID&date=YYYY-MM-DD`);
   console.log(`  GET  /api/sleep/history?uid=UID&days=14`);
   console.log(`  GET  /api/sleep/token?uid=UID`);
